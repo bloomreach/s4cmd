@@ -1731,15 +1731,23 @@ class CommandHandler(object):
     source = args[1]
     self.s3handler().del_files(source)
 
+  def _validate_size_args(self, args):
+    '''Make sure at least one s3 path is given to the size related commands.'''
+    if len(args) < 2:
+      raise InvalidArgument('No s3 path provided')
+    self.validate('|'.join(['cmd'] + ['s3'] * (len(args) - 1)), args)
+
   @log_calls
   def du_handler(self, args):
     '''Handler for size command'''
+    self._validate_size_args(args)
     for src, size in self.s3handler().size(args[1:]):
       message('%s\t%s' % (size, src))
 
   @log_calls
   def _totalsize_handler(self, args):
     '''Handler of total_size command'''
+    self._validate_size_args(args)
     total_size = 0
     for src, size in self.s3handler().size(args[1:]):
       total_size += size
