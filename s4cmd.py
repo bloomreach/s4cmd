@@ -1424,7 +1424,10 @@ class ThreadUtil(S3Handler, ThreadPool.Worker):
       self.mkdirs(tempfile)
 
     # Download part of the file, range is inclusive.
-    response = self.s3.get_object(Bucket=s3url.bucket, Key=s3url.path, Range='bytes=%d-%d' % (pos, pos + chunk - 1))
+    if chunk <= 0 or (obj and obj.get('ContentLength') == 0):
+      response = self.s3.get_object(Bucket=s3url.bucket, Key=s3url.path)
+    else:
+      response = self.s3.get_object(Bucket=s3url.bucket, Key=s3url.path, Range='bytes=%d-%d' % (pos, pos + chunk - 1))
     self.write_file_chunk(tempfile, pos, chunk, response['Body'])
 
     # Finalize
